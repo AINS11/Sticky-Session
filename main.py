@@ -2,11 +2,12 @@ from contextlib import asynccontextmanager
 import json, os, secrets
 
 from fastapi import Cookie, FastAPI, HTTPException, Request, Response
+from dotenv import load_dotenv
 from pydantic import BaseModel
 from psycopg.rows import dict_row
 from psycopg_pool import ConnectionPool
 
-DATABASE_URL = os.getenv("DATABASE", "postgresql://postgres:postgres@127.0.0.1:5432/test_db")
+load_dotenv()
 
 pg_pool : ConnectionPool | None = None
 
@@ -16,7 +17,10 @@ LOCAL_SESSIONS : dict[str,dict] = {}
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     global pg_pool
-    pg_pool = ConnectionPool(conninfo=DATABASE_URL, min_size=1, max_size=5, open=True)
+    database_url = os.getenv("DATABASE")
+    if not database_url:
+        raise RuntimeError("DATABASE environment variable is required")
+    pg_pool = ConnectionPool(conninfo=database_url, min_size=1, max_size=5, open=True)
     try:
         yield
     finally:

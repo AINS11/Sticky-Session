@@ -22,6 +22,7 @@ Each Python process stores logged-in sessions in its own RAM (`LOCAL_SESSIONS`).
   - `pydantic`
   - `psycopg`
   - `psycopg_pool`
+  - `python-dotenv`
 - **Nginx** *(optional)* — if you want to test load balancing and sticky sessions in front of multiple instances.
 
 ### Database Setup
@@ -44,16 +45,22 @@ VALUES ('Alice', 'Smith', 'alice@example.com');
 
 ## Environment Variables
 
+Copy `.env.example` to `.env` and fill in your PostgreSQL connection string (`main.py` loads it automatically via `python-dotenv`; `.env` is ignored by git):
+
+```powershell
+Copy-Item .env.example .env
+```
+
 | Variable | Default | Description |
 | --- | --- | --- |
-| `DATABASE` | `postgresql://postgres:postgres@127.0.0.1:5432/test_db` | PostgreSQL connection string used by `ConnectionPool`. |
+| `DATABASE` | *(required)* | PostgreSQL connection string used by `ConnectionPool` (e.g., `postgresql://<user>:<password>@127.0.0.1:5432/test_db`). |
 | `SERVER_NAME` | `PORT <port>` | Label returned in `handled_by.server` to identify which instance served the request. |
 
 ---
 
 ## Running the App
 
-Activate the virtual environment and start **two** separate instances on different ports to observe session isolation.
+Activate the virtual environment and start **two** separate instances on different ports to observe session isolation. (OS environment variables like `$env:SERVER_NAME` override values in `.env`.)
 
 **Terminal 1 (Server 1 on port 8001):**
 
